@@ -141,7 +141,7 @@
                     <button onclick="toggleCheatsheet(true)" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                         <span class="hidden md:inline">Cheatsheet</span>
-                    </button>
+                    <span id="learn-progress-text" class="text-xs font-mono font-semibold text-emerald-400">0/16</span>
                 </div>
             </div>
         </div>
@@ -913,6 +913,86 @@ support@example.org</textarea>
                 expected: ['ALLOW', 'DROP'],
                 solution: '(ALLOW|DROP)',
                 flags: 'g'
+            },
+            {
+                id: 9,
+                title: 'Character Ranges [a-z]',
+                description: 'Use a hyphen inside brackets to specify a range: <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">[0-9]</code>, <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">[a-f]</code>, or <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">[A-Z]</code>. Match all hexadecimal digits (0-9 and lowercase a-f) in the color code.',
+                hint: 'Combine ranges inside one character set: [0-9a-f]',
+                testString: 'Color: #3f9az0 | Code: g-h-z',
+                expected: ['3', 'f', '9', 'a', '0', 'd', 'e'],
+                solution: '[0-9a-f]',
+                flags: 'g'
+            },
+            {
+                id: 10,
+                title: 'Exact & Range Quantifiers {n,m}',
+                description: 'Curly braces specify exact counts: <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">{3}</code> matches exactly 3, while <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">{2,4}</code> matches between 2 and 4. Match only the <strong>3-digit</strong> HTTP status codes (use word boundaries <code class="font-mono text-indigo-300">\\b</code>).',
+                hint: 'Use \\b\\d{3}\\b so 20 and 2026 are not matched.',
+                testString: 'Status: 200 OK, 404 Not Found, code 20, year 2026, 500 Error',
+                expected: ['200', '404', '500'],
+                solution: '\\b\\d{3}\\b',
+                flags: 'g'
+            },
+            {
+                id: 11,
+                title: 'Escaping Special Characters',
+                description: 'Characters like <code class="font-mono text-indigo-300">. * + ? ^ $ ( ) [ ] { } | \\</code> have special meaning. Place a backslash <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">\\</code> before them to match them literally. Match all prices including the literal dollar sign <code class="font-mono text-indigo-300">$</code>.',
+                hint: 'Escape the dollar sign and dot: \\$\\d+\\.\\d{2}',
+                testString: 'Items: $19.99, $5.00, 100.00 (no symbol), $120.50',
+                expected: ['$19.99', '$5.00', '$120.50'],
+                solution: '\\$\\d+\\.\\d{2}',
+                flags: 'g'
+            },
+            {
+                id: 12,
+                title: 'Word Boundaries (\\b)',
+                description: 'The anchor <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">\\b</code> matches the boundary between a word character (<code class="font-mono">\\w</code>) and a non-word character. Match only the standalone word <strong>log</strong>, not <em>login</em> or <em>catalog</em>.',
+                hint: 'Wrap the word in boundaries: \\blog\\b',
+                testString: 'Check the log file after login to view the catalog log.',
+                expected: ['log', 'log'],
+                solution: '\\blog\\b',
+                flags: 'g'
+            },
+            {
+                id: 13,
+                title: 'Lazy vs. Greedy Quantifiers',
+                description: 'By default, <code class="font-mono text-indigo-300">.*</code> is <strong>greedy</strong> and grabs as much text as possible. Add <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">?</code> to make it <strong>lazy</strong> (<code class="font-mono">.*?</code>) so it stops at the first match. Match each HTML tag individually.',
+                hint: 'Use a lazy wildcard between angle brackets: <.*?>',
+                testString: '<b>Warning</b> and <i>Alert</i>',
+                expected: ['<b>', '</b>', '<i>', '</i>'],
+                solution: '<.*?>',
+                flags: 'g'
+            },
+            {
+                id: 14,
+                title: 'Backreferences (\\1)',
+                description: 'Parentheses capture text that you can reuse later in the same regex with <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">\\1</code>. Match any consecutive repeated word (like <strong>the the</strong> or <strong>is is</strong>).',
+                hint: 'Capture a word and reference it after whitespace: \\b(\\w+)\\s+\\1\\b',
+                testString: 'This is is a test of the the regex engine engine.',
+                expected: ['is is', 'the the', 'engine engine'],
+                solution: '\\b(\\w+)\\s+\\1\\b',
+                flags: 'g'
+            },
+            {
+                id: 15,
+                title: 'Positive Lookahead (?=)',
+                description: 'A positive lookahead <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">(?=...)</code> checks that a pattern exists <em>ahead</em> without including it in the match. Match only the numeric value of prices followed by <strong>USD</strong>.',
+                hint: 'Match digits followed by a lookahead for space + USD: \\d+(?=\\sUSD)',
+                testString: 'Total: 150 USD, 200 EUR, 95 USD, 40 GBP',
+                expected: ['150', '95'],
+                solution: '\\d+(?=\\sUSD)',
+                flags: 'g'
+            },
+            {
+                id: 16,
+                title: 'Negative Lookahead (?!)',
+                description: 'A negative lookahead <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">(?!...)</code> ensures a pattern does <em>NOT</em> follow. Match <strong>admin</strong> only when it is NOT immediately followed by <strong>-guest</strong>.',
+                hint: 'Use negative lookahead after admin: admin(?!-guest)',
+                testString: 'Roles: admin, admin-guest, admin-root, admin-guest',
+                expected: ['admin', 'admin'],
+                solution: 'admin(?!-guest)',
+                flags: 'g'
             }
         ];
 
@@ -958,6 +1038,14 @@ support@example.org</textarea>
             updateLessonFlagUI();
 
             document.getElementById('btn-prev-lesson').disabled = idx === 0;
+            const nextBtn = document.getElementById('btn-next-lesson');
+            if (idx === LESSONS.length - 1) {
+                nextBtn.textContent = 'Take Certification Quiz →';
+                nextBtn.className = 'px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition-all shadow-lg shadow-indigo-600/25';
+            } else {
+                nextBtn.textContent = 'Next Lesson →';
+                nextBtn.className = 'px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-40 disabled:cursor-not-allowed';
+            }
             document.getElementById('lesson-status-pill').classList.toggle('hidden', !completedLessons.has(idx));
             document.getElementById('mobile-lesson-drawer').classList.add('hidden');
 
@@ -1000,86 +1088,124 @@ support@example.org</textarea>
         }
 
         function nextLesson() {
-            if (currentLessonIdx < LESSONS.length - 1) selectLesson(currentLessonIdx + 1);
+            if (currentLessonIdx < LESSONS.length - 1) {
+                selectLesson(currentLessonIdx + 1);
+            } else {
+                switchView('quiz');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
 
         function evaluateLesson() {
             const lesson = LESSONS[currentLessonIdx];
             const pattern = document.getElementById('lesson-regex-input').value;
             const flags = Object.keys(lessonFlags).filter(k => lessonFlags[k]).join('');
-            const errEl = document.getElementById('lesson-error');
-            const feedbackEl = document.getElementById('lesson-feedback');
             const displayEl = document.getElementById('lesson-test-display');
+            const errEl = document.getElementById('lesson-error');
+            const fbEl = document.getElementById('lesson-feedback');
+            const statusPill = document.getElementById('lesson-status-pill');
 
+            const text = lesson.testString;
+
+            // Compute expected match ranges using the lesson's reference solution
+            const expectedRanges = [];
+            try {
+                const solFlags = lesson.flags.includes('g') ? lesson.flags : lesson.flags + 'g';
+                const solRegex = new RegExp(lesson.solution, solFlags);
+                let sm;
+                let sGuard = 0;
+                while ((sm = solRegex.exec(text)) !== null && sGuard < 200) {
+                    sGuard++;
+                    if (sm[0].length === 0) {
+                        solRegex.lastIndex++;
+                        continue;
+                    }
+                    expectedRanges.push({ start: sm.index, end: sm.index + sm[0].length, text: sm[0] });
+                }
+            } catch (e) {
+                // Fallback if solution regex fails
+            }
+
+            // Parse user regex
             const { regex, error } = safeRegex(pattern, flags);
             if (error) {
-                errEl.textContent = `Syntax Error: ${error}`;
+                errEl.textContent = `Regex Error: ${error}`;
                 errEl.classList.remove('hidden');
-                displayEl.textContent = lesson.testString;
+                fbEl.innerHTML = '<span class="text-rose-400">Fix the syntax error above.</span>';
+                displayEl.textContent = text;
                 return;
             }
             errEl.classList.add('hidden');
 
-            // Collect user matches
-            let userMatches = [];
-            if (regex) {
-                const clone = new RegExp(regex.source, regex.flags.includes('g') ? regex.flags : regex.flags + 'g');
+            // Compute user match ranges
+            const userRanges = [];
+            if (regex && pattern.length > 0) {
+                const clone = new RegExp(regex.source, flags.includes('g') ? flags : flags + 'g');
                 let m;
                 let guard = 0;
-                while ((m = clone.exec(lesson.testString)) !== null && guard < 200) {
+                while ((m = clone.exec(text)) !== null && guard < 200) {
                     guard++;
                     if (m[0].length === 0) {
                         clone.lastIndex++;
                         continue;
                     }
-                    userMatches.push({ start: m.index, end: m.index + m[0].length, text: m[0] });
-                    if (!regex.flags.includes('g')) break;
+                    userRanges.push({ start: m.index, end: m.index + m[0].length, text: m[0] });
+                    if (!flags.includes('g')) break;
                 }
             }
 
-            // Highlight user matches in test string
-            let highlighted = '';
-            let cursor = 0;
-            const text = lesson.testString;
-            if (userMatches.length > 0) {
-                userMatches.forEach(m => {
-                    if (m.start >= cursor) {
-                        highlighted += escapeHtml(text.slice(cursor, m.start));
-                        highlighted += `<span class="live-match">${escapeHtml(m.text)}</span>`;
-                        cursor = m.end;
-                    }
-                });
-                highlighted += escapeHtml(text.slice(cursor));
-            } else {
-                // Show subtle dashed expected targets
-                let tmp = escapeHtml(text);
-                // Safe non-overlapping visual cue for lesson 6 multiline
-                if (lesson.id === 6) {
-                    tmp = tmp.replace(/^ERROR/, '<span class="expected-match">ERROR</span>')
-                             .replace(/\nERROR/, '\n<span class="expected-match">ERROR</span>');
+            // Build highlighted HTML (showing expected dashed & live matches)
+            const events = [];
+            for (let i = 0; i < text.length; i++) {
+                const inExp = expectedRanges.some(r => i >= r.start && i < r.end);
+                const inUsr = userRanges.some(r => i >= r.start && i < r.end);
+                events.push({ ch: text[i], inExp, inUsr });
+            }
+
+            let html = '';
+            let i = 0;
+            while (i < events.length) {
+                const { inExp, inUsr } = events[i];
+                let j = i;
+                while (j < events.length && events[j].inExp === inExp && events[j].inUsr === inUsr) {
+                    j++;
+                }
+                const chunk = escapeHtml(text.slice(i, j));
+                if (inExp && inUsr) {
+                    html += `<span class="matched-correct">${chunk}</span>`;
+                } else if (inUsr) {
+                    html += `<span class="live-match">${chunk}</span>`;
+                } else if (inExp) {
+                    html += `<span class="expected-match">${chunk}</span>`;
                 } else {
-                    const uniqueExp = [...new Set(lesson.expected)];
-                    uniqueExp.forEach(word => {
-                        tmp = tmp.replace(new RegExp(`\\b${word}\\b`, 'g'), `<span class="expected-match">${word}</span>`);
-                    });
+                    html += chunk;
                 }
-                highlighted = tmp;
+                i = j;
             }
-            displayEl.innerHTML = highlighted;
+            displayEl.innerHTML = html;
 
-            // Check completion
-            const matchedTexts = userMatches.map(m => m.text);
-            const isExactMatch = JSON.stringify(matchedTexts) === JSON.stringify(lesson.expected);
+            // Evaluate completion
+            if (!pattern) {
+                fbEl.innerHTML = 'Type a pattern above to start matching.';
+                return;
+            }
 
-            if (isExactMatch && pattern.length > 0) {
+            const expMatches = expectedRanges.map(r => r.text);
+            const usrMatches = userRanges.map(r => r.text);
+            const isExactMatch =
+                expMatches.length === usrMatches.length &&
+                expectedRanges.every((r, idx) => r.start === userRanges[idx].start && r.end === userRanges[idx].end);
+
+            if (isExactMatch && expMatches.length > 0) {
                 completedLessons.add(currentLessonIdx);
-                document.getElementById('lesson-status-pill').classList.remove('hidden');
-                feedbackEl.innerHTML = `<span class="text-emerald-400 font-semibold">🎉 Perfect match! All ${lesson.expected.length} targets captured.</span>`;
+                statusPill.classList.remove('hidden');
+                fbEl.innerHTML = `<span class="text-emerald-400 font-semibold">🎉 Perfect match! (${usrMatches.length}/${expMatches.length})</span> — You can move to the next lesson.`;
                 renderLessonSidebar();
-            } else if (pattern.length === 0) {
-                feedbackEl.innerHTML = `Type a pattern above to match <span class="text-indigo-300 font-mono">${lesson.expected.length}</span> target(s).`;
             } else {
-                feedbackEl.innerHTML = `<span class="text-amber-300">Matched ${matchedTexts.length}/${lesson.expected.length} target(s). Keep refining!</span>`;
+                const matchedCount = expectedRanges.filter(er =>
+                    userRanges.some(ur => ur.start === er.start && ur.end === er.end)
+                ).length;
+                fbEl.innerHTML = `<span class="text-indigo-300">${matchedCount}/${expMatches.length}</span> targets matched <span class="text-slate-500">(${usrMatches.length} total match${usrMatches.length === 1 ? '' : 'es'})</span>`;
             }
         }
 
