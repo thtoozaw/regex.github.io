@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RegexMaster — Interactive Step-by-Step Regex Lab</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Fun kid-friendly heading font */
+        h1, h2, h3, .font-fun { font-family: 'Fredoka', 'Inter', sans-serif; }
+
+        /* Custom scrollbars for developer aesthetic */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Highlighted match styling */
+        mark.rx-match {
+            background-color: rgba(99, 102, 241, 0.35);
+            color: #e0e7ff;
+            border-bottom: 2px solid #818cf8;
+            border-radius: 2px;
+            padding: 0 1px;
+        }
+        mark.rx-match-alt {
+            background-color: rgba(16, 185, 129, 0.30);
+            color: #d1fae5;
+            border-bottom: 2px solid #34d399;
+            border-radius: 2px;
+            padding: 0 1px;
+        }
+        mark.rx-match-danger {
+            background-color: rgba(244, 63, 94, 0.35);
+            color: #ffe4e6;
+            border-bottom: 2px solid #fb7185;
+            border-radius: 2px;
+            padding: 0 1px;
+        }
+
+        /* Subtle glass glow */
+        .glow-indigo { box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.35); }
+        .glow-emerald { box-shadow: 0 0 20px -5px rgba(16, 185, 129, 0.45); }
+
+        /* Playful bounce & celebration */
+        @keyframes popCelebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+        .celebrate { animation: popCelebrate 0.4s ease-out; }
+
+        .token-chip {
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .token-chip:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+        .token-chip:active {
+            transform: scale(0.95);
+        }
+
+        /* Smooth transitions */
+        .fade-in { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased overflow-hidden h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="h-14 bg-slate-900/90 backdrop-blur border-b border-slate-800 flex items-center justify-between px-4 shrink-0 z-30">
+        <div class="flex items-center gap-3">
+            <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-500 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <span class="font-mono font-bold text-white text-sm">🧙</span>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
+                        RegexMaster
+                        <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400/20 to-pink-400/20 text-amber-300 border border-amber-400/40">✨ KIDS LAB</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">🎮 Core • 📝 Forms • 🐧 Linux Shell • 🛡️ Cyber Defense</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Progress pill -->
+            <div class="hidden md:flex items-center gap-2.5 bg-slate-850 border border-slate-700/80 rounded-full px-3 py-1">
+                <span class="text-xs text-slate-400">Progress</span>
+                <div class="w-24 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                    <div id="topProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <span id="topProgressText" class="text-xs font-mono font-semibold text-emerald-400">0/16</span>
+            </div>
+
+            <button id="openCheatSheetBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+                <i data-lucide="book-open" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Cheat Sheet</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main App Workspace -->
+    <div class="flex flex-1 overflow-hidden relative">
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+        <!-- Left Sidebar Curriculum Navigation -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 w-72 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+            <div class="p-4 border-b border-slate-800/80 flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Curriculum Modules</span>
+                <button id="closeSidebarBtn" class="lg:hidden p-1 text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="curriculumList" class="flex-1 overflow-y-auto p-3 space-y-5">
+                <!-- Populated by JS -->
+            </div>
+            <div class="p-3 border-t border-slate-800/80 bg-slate-900/50">
+                <button id="resetProgressBtn" class="w-full py-1.5 px-3 rounded-lg text-xs text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    Reset Progress
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Lesson Content Area -->
+        <main class="flex-1 flex flex-col overflow-hidden bg-slate-950">
+            <!-- Lesson Top Bar -->
+            <div class="px-4 sm:px-6 py-3 border-b border-slate-800/80 bg-slate-900/40 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="lessonModuleBadge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 shrink-0">Module 1</span>
+                    <h2 id="lessonTitle" class="text-sm sm:text-base font-bold text-white truncate">Loading...</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="prevLessonBtn" class="p-1.5 sm:px-3 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs font-medium text-slate-200 border border-slate-700 flex items-center gap-1 transition">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Prev</span>
+                    </button>
+                    <button id="completeToggleBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 border-slate-700 text-slate-200 hover:border-emerald-500/50">
+                        <i data-lucide="circle" class="w-3.5 h-3.5" id="completeIcon"></i>
+                        <span id="completeText">Mark Complete</span>
+                    </button>
+                    <button id="nextLessonBtn" class="p-1.5 sm:px-3 sm:py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-1 transition shadow shadow-indigo-500/20">
+                        <span class="hidden sm:inline">Next</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Split Pane: Explanation & Interactive Lab -->
+            <div class="flex-1 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+                <!-- Left Pane: Lesson Guide & Breakdown -->
+                <section class="lg:col-span-5 lg:overflow-y-auto p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-800/80 space-y-5">
+                    <div id="lessonTheory" class="space-y-4 fade-in">
+                        <!-- Dynamically injected -->
+                    </div>
+
+                    <!-- Challenge Card -->
+                    <div class="rounded-xl bg-slate-900 border border-indigo-500/30 p-4 space-y-3 glow-indigo">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 rounded-md bg-indigo-500/20 flex items-center justify-center">
+                                    <i data-lucide="target" class="w-3.5 h-3.5 text-indigo-400"></i>
+                                </div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300">Interactive Challenge</h3>
+                            </div>
+                            <span id="challengeStatusBadge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+                                Pending
+                            </span>
+                        </div>
+                        <p id="challengeDescription" class="text-sm text-slate-200 leading-relaxed"></p>
+
+                        <!-- Action buttons: Hint & Solution -->
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <button id="hintBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-amber-300 flex items-center gap-1.5 transition">
+                                <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                                Hint
+                            </button>
+                            <button id="solutionBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-indigo-300 flex items-center gap-1.5 transition">
+                                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                                Show Solution
+                            </button>
+                        </div>
+
+                        <div id="hintBox" class="hidden rounded-lg bg-amber-500/10 border border-amber-500/25 p-3 text-xs text-amber-200 leading-relaxed"></div>
+                    </div>
+                </section>
+
+                <!-- Right Pane: Interactive Regex Builder & Labs -->
+                <section class="lg:col-span-7 lg:overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-950/60">
+                    <!-- Pattern Builder Card -->
+                    <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 space-y-3 shadow-lg">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                                <i data-lucide="terminal" class="w-3.5 h-3.5 text-cyan-400"></i>
+                                Regex Pattern Builder
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <!-- Flag Toggle Buttons -->
+                                <div class="flex items-center gap-1" title="Toggle regex flags">
+                                    <span class="text-[11px] text-slate-400 mr-1">Flags:</span>
+                                    <button type="button" data-flag="g" class="flag-btn px-2 py-0.5 rounded font-mono text-xs border transition bg-indigo-600/20 border-indigo-500/50 text-indigo-300" title="Global (find all matches)">g</button>
+                                    <button type="button" data-flag="i" class="flag-btn px-2 py-0.5 rounded font-mono text-xs border transition bg-slate-800 border-slate-700 text-slate-400" title="Case-insensitive">i</button>
+                                    <button type="button" data-flag="m" class="flag-btn px-2 py-0.5 rounded font-mono text-xs border transition bg-slate-800 border-slate-700 text-slate-400" title="Multiline (^ and $ match each line)">m</button>
+                                </div>
+                                <button type="button" id="copyPatternBtn" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition flex items-center gap-1" title="Copy pattern">
+                                    <i data-lucide="copy" class="w-3 h-3"></i>
+                                    <span id="copyBtnText">Copy</span>
+                                </button>
+                                <button type="button" id="clearPatternBtn" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 transition" title="Clear input">
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center bg-slate-950 border-2 border-indigo-500/40 focus-within:border-cyan-400 focus-within:ring-4 focus-within:ring-cyan-400/15 rounded-xl px-3 py-2.5 transition">
+                            <span class="font-mono text-indigo-400 text-base select-none">/</span>
+                            <input id="regexInput" type="text" spellcheck="false" autocomplete="off" placeholder="✨ Type or click Magic Blocks below..."
+                                class="flex-1 bg-transparent font-mono text-sm sm:text-base text-emerald-300 placeholder-slate-500 focus:outline-none px-1.5">
+                            <span class="font-mono text-indigo-400 text-base select-none">/<span id="activeFlagsLabel" class="text-amber-300">g</span></span>
+                        </div>
+
+                        <!-- Kid-Friendly Clickable Magic Token Blocks -->
+                        <div class="space-y-1.5 pt-1">
+                            <div class="text-[11px] font-semibold text-slate-400 flex items-center gap-1">
+                                <span>🧩 Click a Magic Block to insert:</span>
+                            </div>
+                            <div id="magicTokensBar" class="flex flex-wrap gap-1.5">
+                                <button type="button" data-insert="\d" class="token-chip px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 text-xs font-mono" title="Any number 0-9">\d <span class="font-sans text-[10px] text-sky-200/80">digit</span></button>
+                                <button type="button" data-insert="\w" class="token-chip px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/30 text-violet-300 text-xs font-mono" title="Any letter, number, or _">\w <span class="font-sans text-[10px] text-violet-200/80">letter</span></button>
+                                <button type="button" data-insert="\s" class="token-chip px-2.5 py-1 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/30 text-teal-300 text-xs font-mono" title="Space or tab">\s <span class="font-sans text-[10px] text-teal-200/80">space</span></button>
+                                <button type="button" data-insert="^" class="token-chip px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-300 text-xs font-mono" title="Start of line">^ <span class="font-sans text-[10px] text-amber-200/80">start</span></button>
+                                <button type="button" data-insert="$" class="token-chip px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-300 text-xs font-mono" title="End of line">$ <span class="font-sans text-[10px] text-amber-200/80">end</span></button>
+                                <button type="button" data-insert="+" class="token-chip px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 text-xs font-mono" title="1 or more">+ <span class="font-sans text-[10px] text-emerald-200/80">1+</span></button>
+                                <button type="button" data-insert="?" class="token-chip px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 text-xs font-mono" title="Optional (0 or 1)">? <span class="font-sans text-[10px] text-emerald-200/80">maybe</span></button>
+                                <button type="button" data-insert=".*" class="token-chip px-2.5 py-1 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/30 text-fuchsia-300 text-xs font-mono" title="Anything at all">.* <span class="font-sans text-[10px] text-fuchsia-200/80">anything</span></button>
+                                <button type="button" data-insert="|" class="token-chip px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 text-xs font-mono" title="Match left OR right">| <span class="font-sans text-[10px] text-rose-200/80">OR</span></button>
+                                <button type="button" data-insert="()" class="token-chip px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-300 text-xs font-mono" title="Group together">() <span class="font-sans text-[10px] text-indigo-200/80">group</span></button>
+                            </div>
+                        </div>
+
+                        <div id="regexError" class="hidden text-xs font-mono text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-lg px-3 py-2 flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                            <span id="regexErrorText"></span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Lab View Container -->
+                    <!-- 1. STANDARD PLAYGROUND (Module 1) -->
+                    <div id="standardLab" class="space-y-4">
+                        <div class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+                            <div class="px-4 py-2.5 border-b border-slate-800 bg-slate-850 flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live Highlighted Preview</span>
+                                <span id="matchCountBadge" class="text-xs font-mono text-indigo-300 bg-indigo-500/15 px-2 py-0.5 rounded border border-indigo-500/25">0 matches</span>
+                            </div>
+                            <div id="highlightedOutput" class="p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words min-h-[110px] text-slate-300 bg-slate-950/60"></div>
+                        </div>
+
+                        <div class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+                            <div class="px-4 py-2 border-b border-slate-800 bg-slate-850 flex items-center justify-between">
+                                <label for="testStringInput" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Test String (Editable)</label>
+                                <button id="resetTestStringBtn" class="text-[11px] text-slate-400 hover:text-white transition">Reset Text</button>
+                            </div>
+                            <textarea id="testStringInput" rows="4" spellcheck="false"
+                                class="w-full p-4 bg-slate-950 font-mono text-sm text-slate-200 focus:outline-none resize-y leading-relaxed"></textarea>
+                        </div>
+
+                        <!-- Capture Groups & Match Inspector -->
+                        <div class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+                            <div class="px-4 py-2.5 border-b border-slate-800 bg-slate-850 flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                    <i data-lucide="layers" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    Match & Capture Group Inspector
+                                </span>
+                            </div>
+                            <div id="matchInspector" class="p-3 max-h-56 overflow-y-auto space-y-2 text-xs font-mono">
+                                <p class="text-slate-500 italic p-1">No matches yet. Type a pattern above to inspect matches and groups.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. FORM VALIDATION LAB (Module 2) -->
+                    <div id="formLab" class="hidden space-y-4">
+                        <div class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+                            <div class="px-4 py-2.5 border-b border-slate-800 bg-slate-850 flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    Live Form Field Tester
+                                </span>
+                                <span id="formScoreBadge" class="text-xs font-mono text-slate-400">0/0 Passed</span>
+                            </div>
+                            <div class="p-4 space-y-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Try typing your own test input against your Regex:</label>
+                                    <div class="relative">
+                                        <input id="liveFormInput" type="text" placeholder="Type a value to test live..."
+                                            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-indigo-500 pr-24 transition">
+                                        <span id="liveFormBadge" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">IDLE</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Automated Validation Suite</h4>
+                                    <div id="formTestCases" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <!-- Dynamically populated -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. LINUX SHELL LAB (Module 3) -->
+                    <div id="shellLab" class="hidden space-y-4">
+                        <div class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden shadow-xl">
+                            <div class="px-4 py-2 border-b border-slate-800 bg-slate-950 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                    <span id="shellFileLabel" class="ml-2 text-xs font-mono text-slate-400">ubuntu@sec-lab:~$</span>
+                                </div>
+                                <span id="shellToolBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">grep -E</span>
+                            </div>
+                            <div class="p-4 bg-[#070b12] font-mono text-xs sm:text-sm space-y-3">
+                                <div class="flex flex-wrap items-center gap-1.5 text-emerald-400">
+                                    <span>$</span>
+                                    <span id="shellCommandPrefix" class="text-sky-300">grep -E</span>
+                                    <span class="text-amber-200">'<span id="shellLivePattern" class="underline decoration-dotted"></span>'</span>
+                                    <span id="shellCommandSuffix" class="text-slate-300">/var/log/auth.log</span>
+                                </div>
+                                <div class="border-t border-slate-800/80 pt-3">
+                                    <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-2">Simulated Terminal Output</div>
+                                    <div id="shellOutput" class="space-y-1 max-h-72 overflow-y-auto whitespace-pre-wrap break-all leading-relaxed text-slate-300"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+                            <div class="px-4 py-2 border-b border-slate-800 bg-slate-850 flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Source File Preview</span>
+                                <span id="shellSourcePath" class="text-[11px] font-mono text-slate-400">/var/log/auth.log</span>
+                            </div>
+                            <pre id="shellSourceContent" class="p-4 text-xs font-mono text-slate-400 bg-slate-950/70 max-h-44 overflow-y-auto whitespace-pre-wrap"></pre>
+                        </div>
+                    </div>
+
+                    <!-- 4. IPS / SECURITY LAB (Module 4) -->
+                    <div id="ipsLab" class="hidden space-y-4">
+                        <!-- Snort/Suricata Rule Preview -->
+                        <div class="rounded-xl bg-slate-900 border border-rose-500/25 overflow-hidden">
+                            <div class="px-4 py-2 border-b border-slate-800 bg-slate-850 flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+                                    <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                                    Live Suricata / Snort Rule Preview
+                                </span>
+                                <span id="ipsAccuracyBadge" class="text-xs font-mono text-slate-400">0/0 Traffic</span>
+                            </div>
+                            <div class="p-3 bg-slate-950 font-mono text-xs text-slate-300 break-all leading-relaxed">
+                                <span id="ipsRulePrefix" class="text-rose-400">alert http any any -> $HOME_NET any (msg:"Attack Detected"; pcre:"/</span><span id="ipsRulePattern" class="text-emerald-300 font-semibold"></span><span id="ipsRuleSuffix" class="text-rose-400">/i"; sid:100001; rev:1;)</span>
+                            </div>
+                        </div>
+
+                        <!-- Traffic Inspector Table -->
+                        <div class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+                            <div class="px-4 py-2.5 border-b border-slate-800 bg-slate-850 flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Packet / HTTP Payload Inspector</span>
+                                <div class="flex items-center gap-3 text-[11px]">
+                                    <span class="flex items-center gap-1 text-rose-300"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Malicious</span>
+                                    <span class="flex items-center gap-1 text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Benign</span>
+                                </div>
+                            </div>
+                            <div id="ipsTrafficList" class="divide-y divide-slate-800/80 max-h-80 overflow-y-auto">
+                                <!-- Dynamically populated -->
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Cheat Sheet Modal -->
+    <div id="cheatSheetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="book-open" class="w-5 h-5 text-indigo-400"></i>
+                    <h2 class="text-base font-bold text-white">Regex Quick Reference Cheat Sheet</h2>
+                </div>
+                <button id="closeCheatSheetBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <h3 class="font-bold text-indigo-400 uppercase tracking-wider">Character Classes</h3>
+                    <div class="space-y-1.5 font-mono">
+                        <div class="flex justify-between"><span class="text-emerald-300">.</span><span class="text-slate-400 font-sans">Any char except newline</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">\d / \D</span><span class="text-slate-400 font-sans">Digit / Non-digit</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">\w / \W</span><span class="text-slate-400 font-sans">Word char / Non-word</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">\s / \S</span><span class="text-slate-400 font-sans">Whitespace / Non-space</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">[abc]</span><span class="text-slate-400 font-sans">Any of a, b, or c</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">[^abc]</span><span class="text-slate-400 font-sans">Not a, b, or c</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">[a-z0-9]</span><span class="text-slate-400 font-sans">Range a-z or 0-9</span></div>
+                    </div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <h3 class="font-bold text-indigo-400 uppercase tracking-wider">Anchors & Boundaries</h3>
+                    <div class="space-y-1.5 font-mono">
+                        <div class="flex justify-between"><span class="text-emerald-300">^</span><span class="text-slate-400 font-sans">Start of string/line</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">$</span><span class="text-slate-400 font-sans">End of string/line</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">\b</span><span class="text-slate-400 font-sans">Word boundary</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">\B</span><span class="text-slate-400 font-sans">Non-word boundary</span></div>
+                    </div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <h3 class="font-bold text-indigo-400 uppercase tracking-wider">Quantifiers</h3>
+                    <div class="space-y-1.5 font-mono">
+                        <div class="flex justify-between"><span class="text-emerald-300">*</span><span class="text-slate-400 font-sans">0 or more</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">+</span><span class="text-slate-400 font-sans">1 or more</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">?</span><span class="text-slate-400 font-sans">0 or 1 (optional)</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">{n}</span><span class="text-slate-400 font-sans">Exactly n times</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">{n,}</span><span class="text-slate-400 font-sans">n or more times</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">{n,m}</span><span class="text-slate-400 font-sans">Between n and m</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">*? / +?</span><span class="text-slate-400 font-sans">Lazy (non-greedy)</span></div>
+                    </div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <h3 class="font-bold text-indigo-400 uppercase tracking-wider">Groups & Lookaround</h3>
+                    <div class="space-y-1.5 font-mono">
+                        <div class="flex justify-between"><span class="text-emerald-300">(abc)</span><span class="text-slate-400 font-sans">Capture group</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">(?:abc)</span><span class="text-slate-400 font-sans">Non-capturing group</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">a|b</span><span class="text-slate-400 font-sans">Match a OR b</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">(?=abc)</span><span class="text-slate-400 font-sans">Positive lookahead</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">(?!abc)</span><span class="text-slate-400 font-sans">Negative lookahead</span></div>
+                    </div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <h3 class="font-bold text-amber-400 uppercase tracking-wider">Linux Shell Tools</h3>
+                    <div class="space-y-1.5 font-mono">
+                        <div class="text-slate-300">grep -E 'pat' file</div>
+                        <div class="text-slate-400 font-sans text-[11px] mb-1">Extended Regex (same as egrep)</div>
+                        <div class="text-slate-300">sed -E 's/pat/rep/g' file</div>
+                        <div class="text-slate-400 font-sans text-[11px] mb-1">Stream find & replace</div>
+                        <div class="text-slate-300">awk '/pat/ {print $1}' file</div>
+                        <div class="text-slate-400 font-sans text-[11px]">Pattern-based column extraction</div>
+                    </div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <h3 class="font-bold text-rose-400 uppercase tracking-wider">IPS / PCRE Flags</h3>
+                    <div class="space-y-1.5 font-mono">
+                        <div class="flex justify-between"><span class="text-emerald-300">/i</span><span class="text-slate-400 font-sans">Case-insensitive</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">/m</span><span class="text-slate-400 font-sans">Multiline mode</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">/U</span><span class="text-slate-400 font-sans">Snort: normalized URI</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-300">/H</span><span class="text-slate-400 font-sans">Snort: HTTP header</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // --- Curriculum Data (4 Modules, 16 Comprehensive Lessons) ---
+        const MODULES = [
+            {
+                id: 'm1',
+                title: 'Module 1: Fundamentals',
+                shortTitle: 'Module 1',
+                color: 'indigo',
+                lessons: [
+                    {
+                        id: 'm1-l1',
+                        type: 'standard',
+                        title: '1.1 Literals & Case Sensitivity',
+                        flags: 'g',
+                        defaultTest: 'The cat sat on the Cat mat.\nBeware of the wildcat and bobcat!',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">The simplest regular expression is a <strong class="text-white">literal string</strong>—it matches the exact sequence of characters you type. By default, regex is <strong class="text-indigo-300">case-sensitive</strong> unless you toggle the <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-xs">i</code> flag.</p>
+                            <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1.5 text-xs">
+                                <div class="font-mono text-emerald-300">cat <span class="text-slate-400 font-sans ml-2">→ matches "cat" in "cat", "wildcat", "bobcat"</span></div>
+                                <div class="font-mono text-emerald-300">/cat/gi <span class="text-slate-400 font-sans ml-2">→ also matches "Cat"</span></div>
+                            </div>`,
+                        goal: 'Match all occurrences of the word "cat" (both uppercase "Cat" and lowercase "cat"). Tip: try using the `i` flag!',
+                        hint: 'Type `cat` in the pattern box and click the `i` flag button above the input.',
+                        solution: 'cat',
+                        solutionFlags: 'gi',
+                        validate: (regex) => {
+                            const txt = 'The cat sat on the Cat mat.\nBeware of the wildcat and bobcat!';
+                            const matches = txt.match(regex) || [];
+                            return matches.length === 4 && matches.every(m => m.toLowerCase() === 'cat');
+                        }
+                    },
+                    {
+                        id: 'm1-l2',
+                        type: 'standard',
+                        title: '1.2 Metacharacters (. ^ $)',
+                        flags: 'gm',
+                        defaultTest: 'start line one\nnot at start\nstart line two\nend of story\nstory end',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">Metacharacters give regex its power. The most essential three are:</p>
+                            <ul class="space-y-2 text-sm text-slate-300">
+                                <li><code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono">.</code> — Wildcard matching <strong>any single character</strong> (except newline).</li>
+                                <li><code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono">^</code> — Anchor matching the <strong>start</strong> of a line (with <code class="font-mono text-amber-300">m</code> flag).</li>
+                                <li><code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono">$</code> — Anchor matching the <strong>end</strong> of a line.</li>
+                            </ul>`,
+                        goal: 'Match the word "start" ONLY when it appears at the very beginning of a line.',
+                        hint: 'Combine the start-of-line anchor `^` with `start`. Make sure the `m` flag is enabled.',
+                        solution: '^start',
+                        solutionFlags: 'gm',
+                        validate: (regex, flags) => {
+                            const txt = 'start line one\nnot at start\nstart line two\nend of story\nstory end';
+                            const matches = txt.match(regex) || [];
+                            return flags.includes('m') && matches.length === 2 && matches.every(m => m === 'start');
+                        }
+                    },
+                    {
+                        id: 'm1-l3',
+                        type: 'standard',
+                        title: '1.3 Character Classes ([a-z], \\d, \\w)',
+                        flags: 'g',
+                        defaultTest: 'Order #4021 placed by user_99.\nTotal: $149.50 on 2026-12-25.\nRef: AB-772',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">Character classes let you match one character from a defined set:</p>
+                            <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                                <div class="bg-slate-900 border border-slate-800 p-2 rounded"><span class="text-emerald-300">[a-z]</span> <span class="text-slate-400 font-sans">lowercase letter</span></div>
+                                <div class="bg-slate-900 border border-slate-800 p-2 rounded"><span class="text-emerald-300">\\d</span> <span class="text-slate-400 font-sans">any digit [0-9]</span></div>
+                                <div class="bg-slate-900 border border-slate-800 p-2 rounded"><span class="text-emerald-300">\\w</span> <span class="text-slate-400 font-sans">word char [a-zA-Z0-9_]</span></div>
+                                <div class="bg-slate-900 border border-slate-800 p-2 rounded"><span class="text-emerald-300">\\s</span> <span class="text-slate-400 font-sans">whitespace</span></div>
+                            </div>`,
+                        goal: 'Match every single 4-digit year or order number (e.g., 4021 and 2026).',
+                        hint: 'Repeat `\\d` four times or use `\\d{4}`.',
+                        solution: '\\d{4}',
+                        solutionFlags: 'g',
+                        validate: (regex) => {
+                            const txt = 'Order #4021 placed by user_99.\nTotal: $149.50 on 2026-12-25.\nRef: AB-772';
+                            const matches = txt.match(regex) || [];
+                            return matches.length === 2 && matches.includes('4021') && matches.includes('2026');
+                        }
+                    },
+                    {
+                        id: 'm1-l4',
+                        type: 'standard',
+                        title: '1.4 Quantifiers (* + ? {n,m})',
+                        flags: 'g',
+                        defaultTest: 'color colour colouur\nha haha hahaha haaaa\n1 12 123 1234 12345',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">Quantifiers control how many times the preceding token repeats:</p>
+                            <div class="space-y-1.5 text-xs font-mono">
+                                <div class="flex justify-between bg-slate-900 border border-slate-800 px-3 py-1.5 rounded"><span class="text-emerald-300">*</span><span class="text-slate-400 font-sans">0 or more times</span></div>
+                                <div class="flex justify-between bg-slate-900 border border-slate-800 px-3 py-1.5 rounded"><span class="text-emerald-300">+</span><span class="text-slate-400 font-sans">1 or more times</span></div>
+                                <div class="flex justify-between bg-slate-900 border border-slate-800 px-3 py-1.5 rounded"><span class="text-emerald-300">?</span><span class="text-slate-400 font-sans">0 or 1 time (optional)</span></div>
+                                <div class="flex justify-between bg-slate-900 border border-slate-800 px-3 py-1.5 rounded"><span class="text-emerald-300">{2,4}</span><span class="text-slate-400 font-sans">Between 2 and 4 times</span></div>
+                            </div>`,
+                        goal: 'Match both American "color" and British "colour" (but NOT "colouur").',
+                        hint: 'Make the letter `u` optional using the `?` quantifier: `colou?r`.',
+                        solution: 'colou?r',
+                        solutionFlags: 'g',
+                        validate: (regex) => {
+                            const txt = 'color colour colouur\nha haha hahaha haaaa\n1 12 123 1234 12345';
+                            const matches = txt.match(regex) || [];
+                            return matches.length === 2 && matches.includes('color') && matches.includes('colour');
+                        }
+                    },
+                    {
+                        id: 'm1-l5',
+                        type: 'standard',
+                        title: '1.5 Groups & Alternation (() |)',
+                        flags: 'g',
+                        defaultTest: 'Contact: alice@acme.org or bob@acme.com\nAdmin: root@acme.net (ignore test@other.io)',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">Parentheses <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono">()</code> group tokens together and <strong class="text-white">capture</strong> matched substrings. The pipe <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono">|</code> means logical OR.</p>
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg text-xs font-mono text-slate-300">
+                                <span class="text-emerald-300">(\\w+)@acme\\.(org|com)</span><br>
+                                <span class="text-slate-500 font-sans">Group 1 captures the username, Group 2 captures org or com.</span>
+                            </div>`,
+                        goal: 'Match all `@acme.org` and `@acme.com` email addresses, capturing the username in Group 1.',
+                        hint: 'Use `(\\w+)@acme\\.(org|com)` and check the Match Inspector below to see Group 1 and Group 2!',
+                        solution: '(\\w+)@acme\\.(org|com)',
+                        solutionFlags: 'g',
+                        validate: (regex) => {
+                            const txt = 'Contact: alice@acme.org or bob@acme.com\nAdmin: root@acme.net (ignore test@other.io)';
+                            const matches = txt.match(regex) || [];
+                            return matches.length === 2 && matches.includes('alice@acme.org') && matches.includes('bob@acme.com');
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'm2',
+                title: 'Module 2: Form Validation',
+                shortTitle: 'Module 2',
+                color: 'emerald',
+                lessons: [
+                    {
+                        id: 'm2-l1',
+                        type: 'form',
+                        title: '2.1 Email Validation',
+                        flags: '',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">When validating form fields, you <strong class="text-white">must</strong> wrap your pattern with <code class="font-mono text-emerald-300">^</code> and <code class="font-mono text-emerald-300">$</code> anchors so the entire input matches—not just a substring inside it.</p>
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg text-xs space-y-1 text-slate-300">
+                                <div>• Local part: <code class="font-mono text-emerald-300">[a-zA-Z0-9._%+-]+</code></div>
+                                <div>• Domain: <code class="font-mono text-emerald-300">[a-zA-Z0-9.-]+</code></div>
+                                <div>• TLD (2+ letters): <code class="font-mono text-emerald-300">\\.[a-zA-Z]{2,}</code></div>
+                            </div>`,
+                        goal: 'Write a regex that accepts all valid email addresses and rejects all invalid ones in the suite.',
+                        hint: 'Try `^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$`',
+                        solution: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$',
+                        solutionFlags: '',
+                        testCases: [
+                            { input: 'dev@example.com', expected: true },
+                            { input: 'alice.smith+tag@sub.acme.org', expected: true },
+                            { input: 'user_99@company.co.uk', expected: true },
+                            { input: 'missing-at-sign.com', expected: false },
+                            { input: '@no-user.com', expected: false },
+                            { input: 'bad@domain', expected: false },
+                            { input: 'space in@email.com', expected: false },
+                            { input: 'user@site.c', expected: false }
+                        ]
+                    },
+                    {
+                        id: 'm2-l2',
+                        type: 'form',
+                        title: '2.2 Strong Password Rules',
+                        flags: '',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">Password rules require multiple independent checks at once. <strong class="text-white">Positive lookaheads</strong> <code class="font-mono text-emerald-300">(?=...)</code> assert that a condition exists somewhere ahead without consuming characters.</p>
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg text-xs font-mono space-y-1 text-slate-300">
+                                <div><span class="text-emerald-300">(?=.*[a-z])</span> <span class="font-sans text-slate-400">at least 1 lowercase</span></div>
+                                <div><span class="text-emerald-300">(?=.*[A-Z])</span> <span class="font-sans text-slate-400">at least 1 uppercase</span></div>
+                                <div><span class="text-emerald-300">(?=.*\\d)</span> <span class="font-sans text-slate-400">at least 1 digit</span></div>
+                                <div><span class="text-emerald-300">.{8,}</span> <span class="font-sans text-slate-400">minimum 8 characters</span></div>
+                            </div>`,
+                        goal: 'Enforce: min 8 chars, at least 1 uppercase letter, 1 lowercase letter, and 1 digit.',
+                        hint: 'Combine lookaheads: `^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$`',
+                        solution: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$',
+                        solutionFlags: '',
+                        testCases: [
+                            { input: 'Str0ngPass', expected: true },
+                            { input: 'Secur3!Pwd', expected: true },
+                            { input: 'Abcdefg1', expected: true },
+                            { input: 'weakpass', expected: false },
+                            { input: 'ALLCAPS123', expected: false },
+                            { input: 'NoDigitsHere', expected: false },
+                            { input: 'Sh0rt', expected: false },
+                            { input: '12345678', expected: false }
+                        ]
+                    },
+                    {
+                        id: 'm2-l3',
+                        type: 'form',
+                        title: '2.3 Phone Numbers (Flexible)',
+                        flags: '',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">Users enter phone numbers with dashes, spaces, parentheses, or plain digits. Use optional groups and character classes like <code class="font-mono text-emerald-300">[-\\s]?</code> to handle formatting cleanly.</p>`,
+                        goal: 'Match 10-digit US-style phone numbers allowing optional parentheses around the area code and optional dashes/spaces.',
+                        hint: 'Try `^\\(?\\d{3}\\)?[-\\s]?\\d{3}[-\\s]?\\d{4}$`',
+                        solution: '^\\(?\\d{3}\\)?[-\\s]?\\d{3}[-\\s]?\\d{4}$',
+                        solutionFlags: '',
+                        testCases: [
+                            { input: '555-123-4567', expected: true },
+                            { input: '(555) 123-4567', expected: true },
+                            { input: '5551234567', expected: true },
+                            { input: '555 123 4567', expected: true },
+                            { input: '555-12-345', expected: false },
+                            { input: 'abc-def-ghij', expected: false },
+                            { input: '12345', expected: false },
+                            { input: '555-123-45678', expected: false }
+                        ]
+                    },
+                    {
+                        id: 'm2-l4',
+                        type: 'form',
+                        title: '2.4 HTTP / HTTPS URL Validation',
+                        flags: 'i',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">URL validation ensures users provide a safe protocol (<code class="font-mono text-emerald-300">https?://</code>) and a valid domain name, preventing dangerous schemes like <code class="font-mono text-rose-400">javascript:</code>.</p>`,
+                        goal: 'Validate URLs starting with `http://` or `https://`, followed by a valid domain and optional path.',
+                        hint: 'Try `^https?://[a-z0-9.-]+\\.[a-z]{2,}(/\\S*)?$` with the `i` flag.',
+                        solution: '^https?://[a-z0-9.-]+\\.[a-z]{2,}(/\\S*)?$',
+                        solutionFlags: 'i',
+                        testCases: [
+                            { input: 'https://example.com', expected: true },
+                            { input: 'http://sub.domain.org/path/page', expected: true },
+                            { input: 'https://api.service.io/v1?q=1', expected: true },
+                            { input: 'ftp://files.example.com', expected: false },
+                            { input: 'javascript:alert(1)', expected: false },
+                            { input: 'example.com', expected: false },
+                            { input: 'http://invalid', expected: false }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'm3',
+                title: 'Module 3: Linux Shell',
+                shortTitle: 'Module 3',
+                color: 'amber',
+                lessons: [
+                    {
+                        id: 'm3-l1',
+                        type: 'shell',
+                        tool: 'grep -E',
+                        filePath: '/var/log/auth.log',
+                        cmdPrefix: 'grep -E',
+                        cmdSuffix: '/var/log/auth.log',
+                        flags: 'g',
+                        title: '3.1 grep: Failed SSH Logins',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">In Linux, <code class="font-mono text-amber-300">grep -E</code> (Extended Regex, also aliased as <code class="font-mono text-amber-300">egrep</code>) filters log files line by line. Security engineers use it constantly to spot brute-force attempts in <code class="font-mono text-slate-200">/var/log/auth.log</code>.</p>`,
+                        sourceLines: [
+                            'Dec 25 09:10:02 srv1 sshd[1021]: Accepted publickey for admin from 10.0.0.5 port 51200',
+                            'Dec 25 09:11:14 srv1 sshd[1022]: Failed password for root from 203.0.113.45 port 44122',
+                            'Dec 25 09:11:16 srv1 sshd[1023]: Failed password for invalid user guest from 203.0.113.45 port 44125',
+                            'Dec 25 09:12:01 srv1 CRON[1024]: (root) CMD (/usr/local/bin/backup.sh)',
+                            'Dec 25 09:13:09 srv1 sshd[1025]: Failed password for admin from 198.51.100.8 port 39100',
+                            'Dec 25 09:14:22 srv1 sshd[1026]: Accepted password for deploy from 10.0.0.12 port 50211'
+                        ],
+                        goal: 'Filter `/var/log/auth.log` to show only the 3 "Failed password" lines.',
+                        hint: 'Simply match `Failed password` or `Failed.*from`.',
+                        solution: 'Failed password',
+                        solutionFlags: 'g',
+                        expectedLineIndices: [1, 2, 4]
+                    },
+                    {
+                        id: 'm3-l2',
+                        type: 'shell',
+                        tool: 'grep -Eo',
+                        filePath: '/var/log/auth.log',
+                        cmdPrefix: 'grep -Eo',
+                        cmdSuffix: '/var/log/auth.log',
+                        flags: 'g',
+                        title: '3.2 grep -o: Extract IPv4 Addresses',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">Adding the <code class="font-mono text-amber-300">-o</code> flag prints <strong>only the matched portion</strong> of each line—ideal for extracting IP addresses, usernames, or URLs into a pipeline.</p>`,
+                        sourceLines: [
+                            'Accepted publickey for admin from 10.0.0.5 port 51200',
+                            'Failed password for root from 203.0.113.45 port 44122',
+                            'CRON[1024]: (root) CMD (/usr/local/bin/backup.sh)',
+                            'Failed password for admin from 198.51.100.8 port 39100',
+                            'Invalid version 999.999.999.999 ignored by parser'
+                        ],
+                        goal: 'Match all valid-looking IPv4 addresses (four dot-separated 1–3 digit octets like `203.0.113.45`). Bonus: exclude `999.999.999.999`!',
+                        hint: 'Basic pattern: `(\\d{1,3}\\.){3}\\d{1,3}`. Strict octet: `\\b((25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\b`',
+                        solution: '\\b((25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\b',
+                        solutionFlags: 'g',
+                        expectedLineIndices: [0, 1, 3]
+                    },
+                    {
+                        id: 'm3-l3',
+                        type: 'shell',
+                        tool: 'sed -E',
+                        filePath: '/etc/app/users.csv',
+                        cmdPrefix: "sed -E 's/",
+                        cmdSuffix: "/[REDACTED]/g' /etc/app/users.csv",
+                        flags: 'g',
+                        title: '3.3 sed: Redact Sensitive Data',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed"><code class="font-mono text-amber-300">sed -E 's/pattern/replacement/g'</code> transforms text streams. Security analysts use it to redact credit cards, SSNs, or API tokens before sharing logs.</p>`,
+                        sourceLines: [
+                            'id,user,token',
+                            '1,alice,tok_live_9f8a7b6c5d4e',
+                            '2,bob,public_guest_account',
+                            '3,charlie,tok_live_1a2b3c4d5e6f',
+                            '4,dave,tok_test_0011223344aa'
+                        ],
+                        goal: 'Match all API tokens starting with `tok_live_` or `tok_test_` followed by alphanumeric characters so `sed` replaces them with `[REDACTED]`.',
+                        hint: 'Use `tok_(live|test)_[a-zA-Z0-9]+`.',
+                        solution: 'tok_(live|test)_[a-zA-Z0-9]+',
+                        solutionFlags: 'g',
+                        replaceWith: '[REDACTED]',
+                        expectedLineIndices: [1, 3, 4]
+                    }
+                ]
+            },
+            {
+                id: 'm4',
+                title: 'Module 4: Basic IPS Rules',
+                shortTitle: 'Module 4',
+                color: 'rose',
+                lessons: [
+                    {
+                        id: 'm4-l1',
+                        type: 'ips',
+                        title: '4.1 Detect SQL Injection (SQLi)',
+                        flags: 'i',
+                        rulePrefix: 'alert http any any -> $HOME_NET any (msg:"SQLi Detected"; pcre:"/',
+                        ruleSuffix: '/i"; sid:100001; rev:1;)',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">Intrusion Prevention Systems like <strong class="text-white">Snort</strong> and <strong class="text-white">Suricata</strong> use PCRE (Perl Compatible Regular Expressions) to inspect packet payloads. A good IPS rule has <strong class="text-emerald-300">high detection</strong> (blocks attacks) and <strong class="text-emerald-300">zero false positives</strong> (allows normal users).</p>`,
+                        goal: 'Write a regex that catches all SQL Injection payloads (`UNION SELECT`, `OR 1=1`, `DROP TABLE`) without blocking legitimate HTTP queries.',
+                        hint: 'Use alternation `|` with case-insensitive matching: `(union\\s+select|or\\s+1\\s*=\\s*1|drop\\s+table|--)`',
+                        solution: '(union\\s+select|or\\s+1\\s*=\\s*1|drop\\s+table)',
+                        solutionFlags: 'i',
+                        traffic: [
+                            { payload: 'GET /products?id=10 UNION SELECT username,password FROM users', malicious: true },
+                            { payload: "GET /login?user=admin' OR 1=1 --", malicious: true },
+                            { payload: 'POST /search q=1; DROP TABLE customers;', malicious: true },
+                            { payload: 'GET /products?category=electronics&sort=price', malicious: false },
+                            { payload: 'GET /about-us/our-union-history', malicious: false },
+                            { payload: 'POST /contact name=Alice&message=Hello+team', malicious: false }
+                        ]
+                    },
+                    {
+                        id: 'm4-l2',
+                        type: 'ips',
+                        title: '4.2 Detect Cross-Site Scripting (XSS)',
+                        flags: 'i',
+                        rulePrefix: 'alert http any any -> $HOME_NET any (msg:"XSS Attempt"; pcre:"/',
+                        ruleSuffix: '/i"; sid:100002; rev:1;)',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">Reflected and stored XSS attacks inject executable JavaScript via <code class="font-mono text-rose-300">&lt;script&gt;</code> tags, inline event handlers like <code class="font-mono text-rose-300">onerror=</code>, or <code class="font-mono text-rose-300">javascript:</code> URIs.</p>`,
+                        goal: 'Detect all XSS payloads below while allowing benign HTML-free comments and URLs.',
+                        hint: 'Match script tags, `onerror=`, or `javascript:`: `(<script[^>]*>|onerror\\s*=|javascript:)`',
+                        solution: '(<script[^>]*>|onerror\\s*=|javascript:)',
+                        solutionFlags: 'i',
+                        traffic: [
+                            { payload: 'GET /search?q=<script>alert(1)<\/script>', malicious: true },
+                            { payload: 'POST /comment body=<img src=x onerror=alert("xss")>', malicious: true },
+                            { payload: 'GET /redirect?url=javascript:document.cookie', malicious: true },
+                            { payload: 'GET /search?q=learn+javascript+basics', malicious: false },
+                            { payload: 'POST /comment body=Great+article,+thanks+for+sharing!', malicious: false },
+                            { payload: 'GET /docs/script-tag-reference', malicious: false }
+                        ]
+                    },
+                    {
+                        id: 'm4-l3',
+                        type: 'ips',
+                        title: '4.3 Directory Traversal (../)',
+                        flags: 'i',
+                        rulePrefix: 'alert http any any -> $HOME_NET any (msg:"Path Traversal"; pcre:"/',
+                        ruleSuffix: '/i"; sid:100003; rev:1;)',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">Attackers use <code class="font-mono text-rose-300">../</code> (or URL-encoded <code class="font-mono text-rose-300">%2e%2e%2f</code>) to escape the web root and read sensitive files like <code class="font-mono text-slate-200">/etc/passwd</code>.</p>`,
+                        goal: 'Block both raw (`../`, `..\\`) and URL-encoded (`%2e%2e%2f`) path traversal attempts without blocking normal image/doc paths.',
+                        hint: 'Try `(\\.\\.[\\\\/]|%2e%2e(%2f|%5c))`',
+                        solution: '(\\.\\.[\\\\/]|%2e%2e(%2f|%5c))',
+                        solutionFlags: 'i',
+                        traffic: [
+                            { payload: 'GET /download?file=../../../etc/passwd', malicious: true },
+                            { payload: 'GET /img?src=..\\..\\windows\\win.ini', malicious: true },
+                            { payload: 'GET /view?doc=%2e%2e%2f%2e%2e%2fetc/shadow', malicious: true },
+                            { payload: 'GET /static/images/logo.v2.png', malicious: false },
+                            { payload: 'GET /docs/2026/report.pdf', malicious: false },
+                            { payload: 'GET /api/v1/users/profile', malicious: false }
+                        ]
+                    },
+                    {
+                        id: 'm4-l4',
+                        type: 'ips',
+                        title: '4.4 Malicious User-Agent Blocking',
+                        flags: 'i',
+                        rulePrefix: 'alert http any any -> $HOME_NET any (msg:"Scanner UA"; pcre:"/',
+                        ruleSuffix: '/i"; sid:100004; rev:1;)',
+                        theory: `
+                            <p class="text-sm text-slate-300 leading-relaxed">Automated vulnerability scanners like <code class="font-mono text-rose-300">sqlmap</code>, <code class="font-mono text-rose-300">nikto</code>, and <code class="font-mono text-rose-300">nmap</code> often expose their names in the HTTP <code class="font-mono text-slate-200">User-Agent</code> header.</p>`,
+                        goal: 'Block HTTP requests originating from `sqlmap`, `nikto`, or `nmap` scanners while letting normal browsers through.',
+                        hint: 'Use simple alternation: `User-Agent:.*(sqlmap|nikto|nmap)`',
+                        solution: 'User-Agent:.*(sqlmap|nikto|nmap)',
+                        solutionFlags: 'i',
+                        traffic: [
+                            { payload: 'User-Agent: sqlmap/1.7.2#stable (https://sqlmap.org)', malicious: true },
+                            { payload: 'User-Agent: Mozilla/5.00 (Nikto/2.1.6)', malicious: true },
+                            { payload: 'User-Agent: Mozilla/5.0 (compatible; Nmap Scripting Engine)', malicious: true },
+                            { payload: 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0', malicious: false },
+                            { payload: 'User-Agent: curl/8.4.0', malicious: false },
+                            { payload: 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X) Safari/605.1', malicious: false }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // --- App State ---
+        const allLessons = MODULES.flatMap(m => m.lessons.map(l => ({ ...l, moduleId: m.id, moduleTitle: m.shortTitle, moduleColor: m.color })));
+        let currentIndex = 0;
+        let activeFlags = new Set(['g']);
+        let completedSet = new Set(JSON.parse(localStorage.getItem('regexmaster_completed') || '[]'));
+
+        // --- DOM Refs ---
+        const curriculumList = document.getElementById('curriculumList');
+        const regexInput = document.getElementById('regexInput');
+        const activeFlagsLabel = document.getElementById('activeFlagsLabel');
+        const regexError = document.getElementById('regexError');
+        const regexErrorText = document.getElementById('regexErrorText');
+        const testStringInput = document.getElementById('testStringInput');
+        const highlightedOutput = document.getElementById('highlightedOutput');
+        const matchCountBadge = document.getElementById('matchCountBadge');
+        const matchInspector = document.getElementById('matchInspector');
+        const hintBox = document.getElementById('hintBox');
+        const challengeStatusBadge = document.getElementById('challengeStatusBadge');
+        const liveFormInput = document.getElementById('liveFormInput');
+        const liveFormBadge = document.getElementById('liveFormBadge');
+        const formTestCases = document.getElementById('formTestCases');
+        const formScoreBadge = document.getElementById('formScoreBadge');
+
+        // --- Helper: Safe Icon Render ---
+        function safeIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        // --- Helper: Escape HTML ---
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // --- Render Sidebar Curriculum ---
+        function renderSidebar() {
+            curriculumList.innerHTML = '';
+            MODULES.forEach(mod => {
+                const modEl = document.createElement('div');
+                modEl.className = 'space-y-1';
+
+                const header = document.createElement('div');
+                header.className = 'px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between';
+                const doneCount = mod.lessons.filter(l => completedSet.has(l.id)).length;
+                header.innerHTML = `<span>${mod.title}</span><span class="font-mono text-[10px] ${doneCount === mod.lessons.length ? 'text-emerald-400' : 'text-slate-500'}">${doneCount}/${mod.lessons.length}</span>`;
+                modEl.appendChild(header);
+
+                mod.lessons.forEach(lesson => {
+                    const globalIdx = allLessons.findIndex(l => l.id === lesson.id);
+                    const isActive = globalIdx === currentIndex;
+                    const isDone = completedSet.has(lesson.id);
+
+                    const btn = document.createElement('button');
+                    btn.className = `w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center gap-2 transition ${
+                        isActive
+                            ? 'bg-indigo-600/20 text-white border border-indigo-500/40 font-semibold'
+                            : 'text-slate-300 hover:bg-slate-800/70 border border-transparent'
+                    }`;
+                    btn.innerHTML = `
+                        <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5 shrink-0 ${isDone ? 'text-emerald-400' : (isActive ? 'text-indigo-400' : 'text-slate-600')}"></i>
+                        <span class="truncate">${lesson.title}</span>
+                    `;
+                    btn.onclick = () => {
+                        loadLesson(globalIdx);
+                        closeMobileSidebar();
+                    };
+                    modEl.appendChild(btn);
+                });
+
+                curriculumList.appendChild(modEl);
+            });
+            updateProgressUI();
+            safeIcons();
+        }
+
+        function updateProgressUI() {
+            const total = allLessons.length;
+            const done = completedSet.size;
+            const pct = Math.round((done / total) * 100);
+            document.getElementById('topProgressBar').style.width = `${pct}%`;
+            document.getElementById('topProgressText').textContent = `${done}/${total}`;
+        }
+
+        // --- Load Active Lesson ---
+        function loadLesson(idx) {
+            currentIndex = idx;
+            const lesson = allLessons[idx];
+
+            // Update header
+            document.getElementById('lessonModuleBadge').textContent = lesson.moduleTitle;
+            document.getElementById('lessonTitle').textContent = lesson.title;
+            document.getElementById('lessonTheory').innerHTML = lesson.theory;
+            document.getElementById('challengeDescription').textContent = lesson.goal;
+            hintBox.classList.add('hidden');
+            hintBox.textContent = lesson.hint;
+
+            // Nav button states
+            document.getElementById('prevLessonBtn').disabled = idx === 0;
+            document.getElementById('nextLessonBtn').disabled = idx === allLessons.length - 1;
+            updateCompleteButton();
+
+            // Reset inputs & flags
+            regexInput.value = '';
+            setFlags(lesson.flags || '');
+
+            // Toggle Lab Pane
+            ['standardLab', 'formLab', 'shellLab', 'ipsLab'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+            if (lesson.type === 'standard') {
+                document.getElementById('standardLab').classList.remove('hidden');
+                testStringInput.value = lesson.defaultTest;
+            } else if (lesson.type === 'form') {
+                document.getElementById('formLab').classList.remove('hidden');
+                liveFormInput.value = '';
+            } else if (lesson.type === 'shell') {
+                document.getElementById('shellLab').classList.remove('hidden');
+                document.getElementById('shellToolBadge').textContent = lesson.tool;
+                document.getElementById('shellCommandPrefix').textContent = lesson.cmdPrefix;
+                document.getElementById('shellCommandSuffix').textContent = lesson.cmdSuffix;
+                document.getElementById('shellSourcePath').textContent = lesson.filePath;
+                document.getElementById('shellSourceContent').textContent = lesson.sourceLines.join('\n');
+            } else if (lesson.type === 'ips') {
+                document.getElementById('ipsLab').classList.remove('hidden');
+                document.getElementById('ipsRulePrefix').textContent = lesson.rulePrefix;
+                document.getElementById('ipsRuleSuffix').textContent = lesson.ruleSuffix;
+            }
+
+            renderSidebar();
+            evaluate();
+        }
+
+        function updateCompleteButton() {
+            const lesson = allLessons[currentIndex];
+            const isDone = completedSet.has(lesson.id);
+            const btn = document.getElementById('completeToggleBtn');
+            const text = document.getElementById('completeText');
+            const icon = document.getElementById('completeIcon');
+            if (isDone) {
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+                text.textContent = 'Completed';
+                icon.setAttribute('data-lucide', 'check-circle-2');
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 border-slate-700 text-slate-200 hover:border-emerald-500/50';
+                text.textContent = 'Mark Complete';
+                icon.setAttribute('data-lucide', 'circle');
+            }
+            safeIcons();
+        }
+
+        function toggleComplete(forceTrue = false) {
+            const lesson = allLessons[currentIndex];
+            if (forceTrue) completedSet.add(lesson.id);
+            else if (completedSet.has(lesson.id)) completedSet.delete(lesson.id);
+            else completedSet.add(lesson.id);
+            localStorage.setItem('regexmaster_completed', JSON.stringify([...completedSet]));
+            updateCompleteButton();
+            renderSidebar();
+        }
+
+        function setFlags(flagStr) {
+            activeFlags = new Set(flagStr.split('').filter(Boolean));
+            document.querySelectorAll('.flag-btn').forEach(btn => {
+                const f = btn.dataset.flag;
+                if (activeFlags.has(f)) {
+                    btn.className = 'flag-btn px-2 py-0.5 rounded font-mono text-xs border transition bg-indigo-600/20 border-indigo-500/50 text-indigo-300';
+                } else {
+                    btn.className = 'flag-btn px-2 py-0.5 rounded font-mono text-xs border transition bg-slate-800 border-slate-700 text-slate-400';
+                }
+            });
+            activeFlagsLabel.textContent = [...activeFlags].join('');
+        }
+
+        // --- Core Real-Time Evaluator ---
+        function evaluate() {
+            const lesson = allLessons[currentIndex];
+            const pattern = regexInput.value;
+            const flags = [...activeFlags].join('');
+
+            // Reset error UI
+            regexError.classList.add('hidden');
+            let regex = null;
+
+            if (pattern.length > 0) {
+                try {
+                    regex = new RegExp(pattern, flags);
+                } catch (err) {
+                    regexError.classList.remove('hidden');
+                    regexErrorText.textContent = err.message;
+                }
+            }
+
+            let passed = false;
+
+            if (lesson.type === 'standard') {
+                passed = renderStandardLab(lesson, regex, flags);
+            } else if (lesson.type === 'form') {
+                passed = renderFormLab(lesson, regex);
+            } else if (lesson.type === 'shell') {
+                passed = renderShellLab(lesson, regex, pattern);
+            } else if (lesson.type === 'ips') {
+                passed = renderIpsLab(lesson, regex, pattern);
+            }
+
+            // Challenge Badge
+            if (passed) {
+                challengeStatusBadge.textContent = '🎉 AWESOME! PASSED ✓';
+                challengeStatusBadge.className = 'text-[11px] font-mono font-bold px-3 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/60 glow-emerald celebrate';
+                if (!completedSet.has(lesson.id)) toggleComplete(true);
+            } else if (pattern.length > 0 && regex) {
+                challengeStatusBadge.textContent = '🤔 Almost! Try Again';
+                challengeStatusBadge.className = 'text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+            } else {
+                challengeStatusBadge.textContent = '🚀 Ready to Play';
+                challengeStatusBadge.className = 'text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+            }
+        }
+
+        // 1. Standard Lab Render
+        function renderStandardLab(lesson, regex, flags) {
+            const text = testStringInput.value;
+            if (!regex) {
+                highlightedOutput.textContent = text;
+                matchCountBadge.textContent = '0 matches';
+                matchInspector.innerHTML = '<p class="text-slate-500 italic p-1">Type a regex pattern above to see live matches and capture groups.</p>';
+                return false;
+            }
+
+            const gRegex = new RegExp(regex.source, flags.includes('g') ? flags : flags + 'g');
+            let matches = [];
+            let m;
+            let safety = 0;
+            while ((m = gRegex.exec(text)) !== null && safety++ < 200) {
+                matches.push(m);
+                if (m[0].length === 0) gRegex.lastIndex++;
+                if (!flags.includes('g')) break;
+            }
+
+            // Build highlighted HTML
+            let html = '';
+            let lastIdx = 0;
+            matches.forEach((match, i) => {
+                html += escapeHtml(text.slice(lastIdx, match.index));
+                const cls = i % 2 === 0 ? 'rx-match' : 'rx-match-alt';
+                html += `<mark class="${cls}">${escapeHtml(match[0])}</mark>`;
+                lastIdx = match.index + match[0].length;
+            });
+            html += escapeHtml(text.slice(lastIdx));
+            highlightedOutput.innerHTML = html;
+            matchCountBadge.textContent = `${matches.length} match${matches.length === 1 ? '' : 'es'}`;
+
+            // Match & Capture Groups Inspector
+            if (matches.length === 0) {
+                matchInspector.innerHTML = '<p class="text-slate-500 italic p-1">No matches found in the test string.</p>';
+            } else {
+                matchInspector.innerHTML = matches.map((match, i) => {
+                    const groups = match.slice(1);
+                    const groupHtml = groups.length
+                        ? `<div class="mt-1 pl-3 border-l border-slate-700 space-y-0.5">${groups.map((g, gi) => `<div class="text-slate-400">Group ${gi + 1}: <span class="text-emerald-300">"${escapeHtml(g ?? '')}"</span></div>`).join('')}</div>`
+                        : '';
+                    return `<div class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-indigo-300 font-semibold">Match ${i + 1}: <span class="text-white">"${escapeHtml(match[0])}"</span></span>
+                            <span class="text-[10px] text-slate-500">index ${match.index}</span>
+                        </div>
+                        ${groupHtml}
+                    </div>`;
+                }).join('');
+            }
+
+            try { return lesson.validate(regex, flags); } catch { return false; }
+        }
+
+        // 2. Form Validation Lab Render
+        function renderFormLab(lesson, regex) {
+            // Live input check
+            const val = liveFormInput.value;
+            if (!val) {
+                liveFormBadge.textContent = 'IDLE';
+                liveFormBadge.className = 'absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+            } else if (regex && regex.test(val)) {
+                liveFormBadge.textContent = 'VALID';
+                liveFormBadge.className = 'absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            } else {
+                liveFormBadge.textContent = 'INVALID';
+                liveFormBadge.className = 'absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+            }
+
+            // Suite
+            let passedCount = 0;
+            formTestCases.innerHTML = lesson.testCases.map(tc => {
+                const actual = regex ? regex.test(tc.input) : false;
+                const ok = regex && actual === tc.expected;
+                if (ok) passedCount++;
+                return `<div class="p-2.5 rounded-lg border text-xs flex items-center justify-between gap-2 ${
+                    ok ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-950 border-slate-800'
+                }">
+                    <div class="min-w-0">
+                        <div class="font-mono text-slate-200 truncate" title="${escapeHtml(tc.input)}">${escapeHtml(tc.input)}</div>
+                        <div class="text-[10px] ${tc.expected ? 'text-emerald-400/80' : 'text-rose-400/80'}">Expect: ${tc.expected ? 'VALID' : 'REJECT'}</div>
+                    </div>
+                    <span class="shrink-0 font-mono font-bold text-[10px] px-1.5 py-0.5 rounded ${
+                        ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
+                    }">${ok ? 'PASS' : (regex ? 'FAIL' : '—')}</span>
+                </div>`;
+            }).join('');
+
+            formScoreBadge.textContent = `${passedCount}/${lesson.testCases.length} Passed`;
+            return regex && passedCount === lesson.testCases.length;
+        }
+
+        // 3. Linux Shell Lab Render
+        function renderShellLab(lesson, regex, pattern) {
+            document.getElementById('shellLivePattern').textContent = pattern || '...';
+            const out = document.getElementById('shellOutput');
+            if (!regex) {
+                out.innerHTML = '<span class="text-slate-500 italic">(waiting for regex pattern...)</span>';
+                return false;
+            }
+
+            const matchedIndices = [];
+            const linesHtml = [];
+            const lineRegex = new RegExp(regex.source, regex.flags.replace('g', ''));
+            const gRegex = new RegExp(regex.source, regex.flags.includes('g') ? regex.flags : regex.flags + 'g');
+
+            lesson.sourceLines.forEach((line, i) => {
+                if (lineRegex.test(line)) {
+                    matchedIndices.push(i);
+                    if (lesson.replaceWith) {
+                        const escapedLine = escapeHtml(line);
+                        linesHtml.push(escapedLine.replace(new RegExp(regex.source, regex.flags.includes('g') ? regex.flags : regex.flags + 'g'), `<mark class="rx-match-alt">${escapeHtml(lesson.replaceWith)}</mark>`));
+                    } else {
+                        const highlighted = escapeHtml(line).replace(gRegex, m => `<mark class="rx-match">${m}</mark>`);
+                        linesHtml.push(highlighted);
+                    }
+                }
+            });
+
+            out.innerHTML = linesHtml.length ? linesHtml.map(l => `<div>${l}</div>`).join('') : '<span class="text-slate-500">(no matching lines)</span>';
+
+            const expected = lesson.expectedLineIndices;
+            return matchedIndices.length === expected.length && expected.every((v, idx) => v === matchedIndices[idx]);
+        }
+
+        // 4. IPS / Security Lab Render
+        function renderIpsLab(lesson, regex, pattern) {
+            document.getElementById('ipsRulePattern').textContent = pattern || '.*';
+            let correct = 0;
+
+            const list = document.getElementById('ipsTrafficList');
+            list.innerHTML = lesson.traffic.map(item => {
+                const blocked = regex ? regex.test(item.payload) : false;
+                const isOk = regex && (blocked === item.malicious);
+                if (isOk) correct++;
+
+                let statusBadge = '<span class="text-slate-500 font-mono text-[10px]">—</span>';
+                if (regex) {
+                    if (item.malicious && blocked) statusBadge = '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold">BLOCKED ✓</span>';
+                    else if (item.malicious && !blocked) statusBadge = '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 font-mono text-[10px] font-bold">MISSED!</span>';
+                    else if (!item.malicious && blocked) statusBadge = '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold">FALSE POS</span>';
+                    else statusBadge = '<span class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700 font-mono text-[10px] font-bold">ALLOWED ✓</span>';
+                }
+
+                return `<div class="px-4 py-2.5 flex items-center justify-between gap-3 text-xs ${blocked && item.malicious ? 'bg-rose-500/5' : ''}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full shrink-0 ${item.malicious ? 'bg-rose-500' : 'bg-emerald-500'}" title="${item.malicious ? 'Malicious Payload' : 'Benign Traffic'}"></span>
+                        <code class="font-mono text-slate-200 truncate" title="${escapeHtml(item.payload)}">${escapeHtml(item.payload)}</code>
+                    </div>
+                    <div class="shrink-0">${statusBadge}</div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('ipsAccuracyBadge').textContent = `${correct}/${lesson.traffic.length} Correct`;
+            return regex && correct === lesson.traffic.length;
+        }
+
+        // --- Event Listeners ---
+        regexInput.addEventListener('input', evaluate);
+        testStringInput.addEventListener('input', evaluate);
+        liveFormInput.addEventListener('input', evaluate);
+
+        document.querySelectorAll('.flag-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const f = btn.dataset.flag;
+                if (activeFlags.has(f)) activeFlags.delete(f);
+                else activeFlags.add(f);
+                setFlags([...activeFlags].join(''));
+                evaluate();
+            });
+        });
+
+        document.getElementById('resetTestStringBtn').addEventListener('click', () => {
+            testStringInput.value = allLessons[currentIndex].defaultTest || '';
+            evaluate();
+        });
+
+        // Clear & Copy Pattern Buttons
+        document.getElementById('clearPatternBtn').addEventListener('click', () => {
+            regexInput.value = '';
+            regexInput.focus();
+            evaluate();
+        });
+
+        document.getElementById('copyPatternBtn').addEventListener('click', () => {
+            const pattern = regexInput.value;
+            if (!pattern) return;
+            const temp = document.createElement('textarea');
+            temp.value = pattern;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            const label = document.getElementById('copyBtnText');
+            label.textContent = 'Copied!';
+            setTimeout(() => { label.textContent = 'Copy'; }, 1200);
+        });
+
+        // Magic Token Blocks click-to-insert
+        document.querySelectorAll('.token-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const token = btn.dataset.insert;
+                const start = regexInput.selectionStart ?? regexInput.value.length;
+                const end = regexInput.selectionEnd ?? regexInput.value.length;
+                const before = regexInput.value.slice(0, start);
+                const after = regexInput.value.slice(end);
+                regexInput.value = before + token + after;
+                const cursorPos = token === '()' ? start + 1 : start + token.length;
+                regexInput.focus();
+                regexInput.setSelectionRange(cursorPos, cursorPos);
+                evaluate();
+            });
+        });
+
+        document.getElementById('hintBtn').addEventListener('click', () => {
+            hintBox.classList.toggle('hidden');
+        });
+
+        document.getElementById('solutionBtn').addEventListener('click', () => {
+            const lesson = allLessons[currentIndex];
+            regexInput.value = lesson.solution;
+            if (lesson.solutionFlags !== undefined) setFlags(lesson.solutionFlags);
+            evaluate();
+        });
+
+        document.getElementById('completeToggleBtn').addEventListener('click', () => toggleComplete());
+        document.getElementById('prevLessonBtn').addEventListener('click', () => { if (currentIndex > 0) loadLesson(currentIndex - 1); });
+        document.getElementById('nextLessonBtn').addEventListener('click', () => { if (currentIndex < allLessons.length - 1) loadLesson(currentIndex + 1); });
+
+        document.getElementById('resetProgressBtn').addEventListener('click', () => {
+            completedSet.clear();
+            localStorage.removeItem('regexmaster_completed');
+            updateCompleteButton();
+            renderSidebar();
+        });
+
+        // Cheat Sheet Modal
+        const cheatModal = document.getElementById('cheatSheetModal');
+        document.getElementById('openCheatSheetBtn').addEventListener('click', () => {
+            cheatModal.classList.remove('hidden');
+            cheatModal.classList.add('flex');
+        });
+        document.getElementById('closeCheatSheetBtn').addEventListener('click', () => {
+            cheatModal.classList.add('hidden');
+            cheatModal.classList.remove('flex');
+        });
+        cheatModal.addEventListener('click', (e) => {
+            if (e.target === cheatModal) {
+                cheatModal.classList.add('hidden');
+                cheatModal.classList.remove('flex');
+            }
+        });
+
+        // Mobile Sidebar
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        function openMobileSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            backdrop.classList.remove('hidden');
+        }
+        function closeMobileSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+        }
+        document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+        document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        // Keyboard Shortcuts: Esc closes modal, Ctrl/Cmd+Enter advances to next lesson
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !cheatModal.classList.contains('hidden')) {
+                cheatModal.classList.add('hidden');
+                cheatModal.classList.remove('flex');
+            } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                if (currentIndex < allLessons.length - 1) loadLesson(currentIndex + 1);
+            }
+        });
+
+        // --- Initialize App ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLesson(0);
+        });
+    </script>
+</body>
+</html>
